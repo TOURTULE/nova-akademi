@@ -400,11 +400,10 @@ db.auth.onAuthStateChange((event, session) => {
     }
 });
 
-(async () => {
-    const { data: { session } } = await db.auth.getSession();
+document.getElementById("loginPanel").classList.add("hidden");
+document.getElementById("appPanel").classList.remove("hidden");
 
-    if (session) await checkUser();
-})();
+loadStudents();
 </script>
 
 </body>
