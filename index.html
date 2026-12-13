@@ -5,24 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nova Akademi | Yoklama</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
 body {
     font-family: Arial, sans-serif;
     background: #f3f6fc;
     color: #17233c;
-    padding: 25px;
+    padding: 20px;
 }
 
-.container {
-    max-width: 750px;
-    margin: auto;
-}
+.container { max-width: 750px; margin: auto; }
 
 header {
     background: #101e3c;
@@ -32,41 +27,59 @@ header {
     margin-bottom: 25px;
 }
 
-header h1 {
-    font-size: 29px;
-    letter-spacing: 2px;
+header h1 { font-size: 29px; letter-spacing: 2px; }
+header p { margin-top: 8px; color: #b9c9e8; }
+
+.panel {
+    background: white;
+    padding: 22px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #17233c0c;
 }
 
-header p {
-    margin-top: 8px;
-    color: #b9c9e8;
+input, select, button {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #dce2ed;
+    margin-top: 10px;
+    font-size: 15px;
 }
 
-h2 {
-    margin-bottom: 18px;
+button {
+    background: #172b50;
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
 }
+
+button:hover { opacity: .9; }
+
+.secondary { background: #64748b; }
+.danger { background: #c43131; }
 
 .student {
     background: white;
-    padding: 19px;
+    padding: 18px;
     border-radius: 14px;
     margin-bottom: 12px;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     box-shadow: 0 3px 12px #17233c0c;
 }
 
-.name {
-    font-size: 16px;
-    font-weight: bold;
-}
+.name { font-weight: bold; }
 
 .status {
-    padding: 8px 13px;
+    padding: 8px 12px;
     border-radius: 20px;
     font-size: 11px;
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .deneme { background: #eee5ff; color: #7135c5; }
@@ -74,6 +87,19 @@ h2 {
 .etutte { background: #dff7e9; color: #16834c; }
 .arada { background: #fff0dc; color: #bc7015; }
 .yok { background: #ffe3e3; color: #c43131; }
+
+.hidden { display: none; }
+
+.admin-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-actions select { flex: 1; min-width: 130px; }
+.admin-actions button { width: auto; }
+
+#message { margin-top: 12px; font-size: 14px; }
 
 footer {
     text-align: center;
@@ -83,9 +109,10 @@ footer {
 }
 
 @media(max-width: 480px) {
-    body { padding: 14px; }
+    body { padding: 12px; }
     header { padding: 23px; }
     header h1 { font-size: 24px; }
+    .student { flex-wrap: wrap; }
 }
 </style>
 </head>
@@ -98,37 +125,287 @@ footer {
     <p>Öğrenci Yoklama Sistemi</p>
 </header>
 
-<h2>Öğrenci Listesi</h2>
+<section id="loginPanel" class="panel">
+    <h2>Giriş Yap</h2>
 
-<div class="student">
-    <span class="name">Ahmet Yılmaz</span>
-    <span class="status etutte">ETÜTTE</span>
+    <select id="loginType">
+        <option value="parent">Veli Girişi</option>
+        <option value="admin">Yetkili Girişi</option>
+    </select>
+
+    <input id="email" type="email"
+           placeholder="Yetkili e-posta adresi"
+           class="hidden">
+
+    <input id="password" type="password"
+           placeholder="Şifre">
+
+    <button id="loginButton">Giriş Yap</button>
+    <p id="message"></p>
+</section>
+
+<section id="appPanel" class="hidden">
+
+    <div class="panel">
+        <h2>Öğrenci Listesi</h2>
+        <p id="roleText"></p>
+        <button id="logoutButton" class="secondary">Çıkış Yap</button>
+    </div>
+
+    <div id="adminPanel" class="panel hidden">
+        <h2>Öğrenci Ekle</h2>
+
+        <input id="newName" placeholder="Öğrenci adı soyadı">
+
+        <select id="newStatus">
+            <option>DENEME</option>
+            <option>BİREBİR</option>
+            <option>ETÜTTE</option>
+            <option>ARADA</option>
+            <option>YOK</option>
+        </select>
+
+        <button id="addButton">Öğrenci Ekle</button>
+    </div>
+
+    <div id="studentList"></div>
+
+</section>
+
+<footer>NOVA AKADEMİ © 2026</footer>
+
 </div>
 
-<div class="student">
-    <span class="name">Mehmet Demir</span>
-    <span class="status birebir">BİREBİR</span>
-</div>
+<script>
+const SUPABASE_URL = "https://fwdlwsuqabcvqgavdhbl.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_I1Fw08WQSgCMEr5-g80Z_Q_cIdCIM4W";
 
-<div class="student">
-    <span class="name">Ali Kaya</span>
-    <span class="status deneme">DENEME</span>
-</div>
+// Veli hesabının Supabase'teki e-posta adresi.
+// Veliler bu adresi görmez; yalnızca ortak şifreyi girer.
+const PARENT_EMAIL = "akademinova338@gmail.com";
 
-<div class="student">
-    <span class="name">Eren Demir</span>
-    <span class="status arada">ARADA</span>
-</div>
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
-<div class="student">
-    <span class="name">Can Yılmaz</span>
-    <span class="status yok">YOK</span>
-</div>
+let currentRole = null;
 
-<footer>
-    NOVA AKADEMİ © 2026
-</footer>
+const loginType = document.getElementById("loginType");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const message = document.getElementById("message");
 
-</div>
+loginType.addEventListener("change", () => {
+    emailInput.classList.toggle(
+        "hidden",
+        loginType.value !== "admin"
+    );
+
+    emailInput.required = loginType.value === "admin";
+});
+
+async function login() {
+    message.textContent = "Giriş kontrol ediliyor...";
+
+    const email = loginType.value === "admin"
+        ? emailInput.value.trim()
+        : PARENT_EMAIL;
+
+    const { error } = await db.auth.signInWithPassword({
+        email,
+        password: passwordInput.value
+    });
+
+    if (error) {
+        message.textContent = "Giriş başarısız. Bilgileri kontrol et.";
+        return;
+    }
+
+    await checkUser();
+}
+
+async function checkUser() {
+    const { data: { user } } = await db.auth.getUser();
+
+    if (!user) return;
+
+    const { data, error } = await db
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id)
+        .single();
+
+    if (error || !data) {
+        await db.auth.signOut();
+        message.textContent = "Bu hesabın yetkisi bulunamadı.";
+        return;
+    }
+
+    currentRole = data.role;
+
+    document.getElementById("loginPanel").classList.add("hidden");
+    document.getElementById("appPanel").classList.remove("hidden");
+
+    document.getElementById("roleText").textContent =
+        currentRole === "admin" ? "Yönetici paneli" : "Veli görüntüleme";
+
+    document.getElementById("adminPanel").classList.toggle(
+        "hidden",
+        currentRole !== "admin"
+    );
+
+    await loadStudents();
+}
+
+function statusClass(status) {
+    return {
+        "DENEME": "deneme",
+        "BİREBİR": "birebir",
+        "ETÜTTE": "etutte",
+        "ARADA": "arada",
+        "YOK": "yok"
+    }[status] || "yok";
+}
+
+db
+    .channel("students-changes")
+    .on(
+        "postgres_changes",
+        {
+            event: "*",
+            schema: "public",
+            table: "students"
+        },
+        () => loadStudents()
+    )
+    .subscribe();
+    
+async function loadStudents() {
+    const { data, error } = await db
+        .from("students")
+        .select("*")
+        .order("full_name");
+
+    if (error) {
+        alert("Öğrenciler yüklenemedi: " + error.message);
+        return;
+    }
+
+    const list = document.getElementById("studentList");
+    list.innerHTML = "";
+
+    data.forEach(student => {
+        const card = document.createElement("div");
+        card.className = "student";
+
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = student.full_name;
+
+        const badge = document.createElement("span");
+        badge.className = "status " + statusClass(student.status);
+        badge.textContent = student.status;
+
+        card.append(name, badge);
+
+        if (currentRole === "admin") {
+            const actions = document.createElement("div");
+            actions.className = "admin-actions";
+
+            const select = document.createElement("select");
+
+            ["DENEME", "BİREBİR", "ETÜTTE", "ARADA", "YOK"]
+                .forEach(status => {
+                    const option = document.createElement("option");
+                    option.value = status;
+                    option.textContent = status;
+                    option.selected = status === student.status;
+                    select.appendChild(option);
+                });
+
+            select.addEventListener("change", async () => {
+                const { error } = await db
+                    .from("students")
+                    .update({ status: select.value })
+                    .eq("id", student.id);
+
+                if (error) alert(error.message);
+                else await loadStudents();
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "danger";
+            deleteButton.textContent = "Sil";
+
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm(student.full_name + " silinsin mi?")) return;
+
+                const { error } = await db
+                    .from("students")
+                    .delete()
+                    .eq("id", student.id);
+
+                if (error) alert(error.message);
+                else await loadStudents();
+            });
+
+            actions.append(select, deleteButton);
+            card.appendChild(actions);
+        }
+
+        list.appendChild(card);
+    });
+}
+
+async function addStudent() {
+    const name = document.getElementById("newName").value.trim();
+    const status = document.getElementById("newStatus").value;
+
+    if (!name) {
+        alert("Öğrenci adını gir.");
+        return;
+    }
+
+    const { error } = await db
+        .from("students")
+        .insert([{ full_name: name, status }]);
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    document.getElementById("newName").value = "";
+    await loadStudents();
+}
+
+async function logout() {
+    await db.auth.signOut();
+    location.reload();
+}
+
+document.getElementById("loginButton")
+    .addEventListener("click", login);
+
+document.getElementById("addButton")
+    .addEventListener("click", addStudent);
+
+document.getElementById("logoutButton")
+    .addEventListener("click", logout);
+
+db.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session) {
+        checkUser();
+    }
+});
+
+(async () => {
+    const { data: { session } } = await db.auth.getSession();
+
+    if (session) await checkUser();
+})();
+</script>
+
 </body>
 </html>
