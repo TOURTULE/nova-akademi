@@ -1,1 +1,134 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nova Akademi | Yoklama</title>
 
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f6fc;
+    color: #17233c;
+    padding: 25px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+}
+
+header {
+    background: #101e3c;
+    color: white;
+    padding: 30px;
+    border-radius: 20px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    font-size: 29px;
+    letter-spacing: 2px;
+}
+
+header p {
+    margin-top: 8px;
+    color: #b9c9e8;
+}
+
+h2 {
+    margin-bottom: 18px;
+}
+
+.student {
+    background: white;
+    padding: 19px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 3px 12px #17233c0c;
+}
+
+.name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.status {
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.deneme { background: #eee5ff; color: #7135c5; }
+.birebir { background: #e0efff; color: #1762b5; }
+.etutte { background: #dff7e9; color: #16834c; }
+.arada { background: #fff0dc; color: #bc7015; }
+.yok { background: #ffe3e3; color: #c43131; }
+
+footer {
+    text-align: center;
+    margin-top: 30px;
+    color: #8994a8;
+    font-size: 12px;
+}
+
+@media(max-width: 480px) {
+    body { padding: 14px; }
+    header { padding: 23px; }
+    header h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>NOVA AKADEMİ</h1>
+    <p>Öğrenci Yoklama Sistemi</p>
+</header>
+
+<h2>Öğrenci Listesi</h2>
+
+<div class="student">
+    <span class="name">Ahmet Yılmaz</span>
+    <span class="status etutte">ETÜTTE</span>
+</div>
+
+<div class="student">
+    <span class="name">Mehmet Demir</span>
+    <span class="status birebir">BİREBİR</span>
+</div>
+
+<div class="student">
+    <span class="name">Ali Kaya</span>
+    <span class="status deneme">DENEME</span>
+</div>
+
+<div class="student">
+    <span class="name">Eren Demir</span>
+    <span class="status arada">ARADA</span>
+</div>
+
+<div class="student">
+    <span class="name">Can Yılmaz</span>
+    <span class="status yok">YOK</span>
+</div>
+
+<footer>
+    NOVA AKADEMİ © 2026
+</footer>
+
+</div>
+</body>
+</html>
