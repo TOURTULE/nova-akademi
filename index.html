@@ -217,10 +217,10 @@ async function login() {
         password: passwordInput.value
     });
 
-    if (error) {
-        message.textContent = "Giriş başarısız. Bilgileri kontrol et.";
-        return;
-    }
+ if (error) {
+    message.textContent = "Hata: " + error.message;
+    return;
+}
 
     await checkUser();
 }
